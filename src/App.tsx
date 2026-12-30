@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
+import { AuthControl } from './components/AuthControl'
 import { CourtList } from './components/CourtList'
 import { CourtMap } from './components/CourtMap'
 import { FilterBar } from './components/FilterBar'
@@ -46,6 +47,7 @@ export default function App() {
           <h1>Court Finder</h1>
           <p className="muted">Pickleball courts around Atlanta</p>
         </header>
+        <AuthControl />
         <FilterBar
           filters={filters}
           onChange={setFilters}

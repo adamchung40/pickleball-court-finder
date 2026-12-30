@@ -3,7 +3,7 @@ import type { Court } from '../types'
 
 let supabase: SupabaseClient | undefined
 
-function getSupabaseClient() {
+export function getSupabaseClient() {
 	if (supabase) return supabase
 
 	const supabaseUrl = import.meta.env.VITE_SUPABASE_URL

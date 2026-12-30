@@ -73,6 +73,21 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .empty { color: var(--muted); }
 .court-card.selected .tag { background: #fff; }
 
+.auth-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.auth-control button { font-size: 0.875rem; }
+.auth-email {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.auth-error { flex-basis: 100%; }
+
 .court-details-link {
   display: inline-block;
   margin: 0.3rem 0 0 0.25rem;
@@ -94,6 +109,13 @@ button:disabled { opacity: 0.6; cursor: wait; }
   color: var(--accent);
   font-weight: 600;
   text-decoration: none;
+}
+.detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 .back-link:hover { text-decoration: underline; }
 .detail-header {

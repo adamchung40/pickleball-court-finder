@@ -36,7 +36,7 @@ create policy "read approved courts" on courts
   for select using (approved);
 
 create policy "signed-in users submit courts" on courts
-  for insert to authenticated with check (created_by = auth.uid());
+  for insert to authenticated with check (created_by = auth.uid() and approved = false);
 
 create policy "read active check-ins" on check_ins
   for select using (expires_at > now());

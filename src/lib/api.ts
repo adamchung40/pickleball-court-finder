@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Court } from '../types'
+import type { CourtSubmission } from './courtSubmission'
 
 let supabase: SupabaseClient | undefined
 
@@ -41,4 +42,27 @@ export async function fetchCourts(): Promise<Court[]> {
 		surface: row.surface ?? undefined,
 		notes: row.notes ?? undefined,
 	}))
+}
+
+/** Insert a user-submitted court. It stays hidden until an admin approves it. */
+export async function submitCourt(court: CourtSubmission, userId: string): Promise<void> {
+	// No .select() here: RLS hides unapproved rows, so asking for the inserted row back would fail.
+	const { error } = await getSupabaseClient().from('courts').insert({
+		name: court.name,
+		address: court.address,
+		lat: court.lat,
+		lng: court.lng,
+		num_courts: court.numCourts,
+		indoor: court.indoor,
+		lights: court.lights,
+		free: court.free,
+		surface: court.surface ?? null,
+		notes: court.notes ?? null,
+		created_by: userId,
+		approved: false,
+	})
+
+	if (error) {
+		throw new Error(`Unable to submit court: ${error.message}`)
+	}
 }

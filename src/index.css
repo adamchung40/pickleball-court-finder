@@ -155,3 +155,41 @@ button:disabled { opacity: 0.6; cursor: wait; }
   .detail-page { padding: 1.25rem 1rem; }
   .detail-header { flex-direction: column; gap: 1rem; }
 }
+
+/* Add a court */
+.add-court-button { align-self: flex-start; }
+.notice {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+.add-court-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.add-court-form h2 { margin: 0; font-size: 1.1rem; }
+.form-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+.form-field > span:first-child { font-weight: 600; }
+.form-field input, .form-field textarea {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.form-field textarea { resize: vertical; }
+.form-field [aria-invalid='true'] { border-color: #b42318; }
+.location-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 0.875rem;
+}
+.location-hint.invalid { border-color: #b42318; }
+.form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+.map.picking, .map.picking .leaflet-interactive { cursor: crosshair; }

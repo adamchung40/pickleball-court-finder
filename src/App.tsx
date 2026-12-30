@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AddCourtForm } from './components/AddCourtForm'
 import { AuthControl } from './components/AuthControl'
 import { CourtList } from './components/CourtList'
 import { CourtMap } from './components/CourtMap'
 import { FilterBar } from './components/FilterBar'
 import { useGeolocation } from './hooks/useGeolocation'
+import { useIsAdmin } from './hooks/useIsAdmin'
 import { useSupabaseAuth } from './hooks/useSupabaseAuth'
 import { fetchCourts } from './lib/api'
 import { filtersFromSearchParams, searchParamsFromFilters } from './lib/filterUrl'
@@ -19,6 +20,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const { location, status, error, locate } = useGeolocation()
   const { session } = useSupabaseAuth()
+  const { isAdmin } = useIsAdmin(session)
   const [adding, setAdding] = useState(false)
   const [pickedLocation, setPickedLocation] = useState<LatLng | null>(null)
   const [submitNotice, setSubmitNotice] = useState<string | null>(null)
@@ -72,6 +74,7 @@ export default function App() {
           <p className="muted">Pickleball courts around Atlanta</p>
         </header>
         <AuthControl />
+        {isAdmin && <Link className="back-link" to="/admin">Review submissions</Link>}
         {isAdding ? (
           <AddCourtForm
             userId={session.user.id}

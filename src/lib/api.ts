@@ -17,19 +17,24 @@ export function getSupabaseClient() {
 	return supabase
 }
 
-/** Fetch the courts used by the application. */
-export async function fetchCourts(): Promise<Court[]> {
-	const { data, error } = await getSupabaseClient()
-		.from('courts')
-		.select('id, name, address, lat, lng, num_courts, indoor, lights, free, surface, notes')
-		.eq('approved', true)
-		.order('name')
+const COURT_COLUMNS = 'id, name, address, lat, lng, num_courts, indoor, lights, free, surface, notes'
 
-	if (error) {
-		throw new Error(`Unable to fetch courts: ${error.message}`)
-	}
+type CourtRow = {
+	id: string
+	name: string
+	address: string
+	lat: number
+	lng: number
+	num_courts: number
+	indoor: boolean
+	lights: boolean
+	free: boolean
+	surface: Court['surface'] | null
+	notes: string | null
+}
 
-	return (data ?? []).map((row) => ({
+function toCourt(row: CourtRow): Court {
+	return {
 		id: row.id,
 		name: row.name,
 		address: row.address,
@@ -41,7 +46,22 @@ export async function fetchCourts(): Promise<Court[]> {
 		free: row.free,
 		surface: row.surface ?? undefined,
 		notes: row.notes ?? undefined,
-	}))
+	}
+}
+
+/** Fetch the courts used by the application. */
+export async function fetchCourts(): Promise<Court[]> {
+	const { data, error } = await getSupabaseClient()
+		.from('courts')
+		.select(COURT_COLUMNS)
+		.eq('approved', true)
+		.order('name')
+
+	if (error) {
+		throw new Error(`Unable to fetch courts: ${error.message}`)
+	}
+
+	return (data ?? []).map(toCourt)
 }
 
 /** Insert a user-submitted court. It stays hidden until an admin approves it. */
@@ -64,5 +84,71 @@ export async function submitCourt(court: CourtSubmission, userId: string): Promi
 
 	if (error) {
 		throw new Error(`Unable to submit court: ${error.message}`)
+	}
+}
+
+/** Whether the signed-in user is listed in the admins table. RLS only lets users see their own row. */
+export async function fetchIsAdmin(userId: string): Promise<boolean> {
+	const { data, error } = await getSupabaseClient()
+		.from('admins')
+		.select('user_id')
+		.eq('user_id', userId)
+		.maybeSingle()
+
+	if (error) {
+		throw new Error(`Unable to check admin access: ${error.message}`)
+	}
+
+	return data !== null
+}
+
+export type PendingCourt = Court & { createdAt: string }
+
+/** Fetch submissions waiting for review, oldest first. Only admins can read these rows. */
+export async function fetchPendingCourts(): Promise<PendingCourt[]> {
+	const { data, error } = await getSupabaseClient()
+		.from('courts')
+		.select(`${COURT_COLUMNS}, created_at`)
+		.eq('approved', false)
+		.order('created_at')
+
+	if (error) {
+		throw new Error(`Unable to fetch pending courts: ${error.message}`)
+	}
+
+	return (data ?? []).map((row) => ({ ...toCourt(row), createdAt: row.created_at }))
+}
+
+/** Approve a submitted court so it shows on the map. */
+export async function approveCourt(courtId: string): Promise<void> {
+	// .select() so a change blocked by RLS (0 rows) is reported instead of silently ignored.
+	const { data, error } = await getSupabaseClient()
+		.from('courts')
+		.update({ approved: true })
+		.eq('id', courtId)
+		.select('id')
+
+	if (error) {
+		throw new Error(`Unable to approve court: ${error.message}`)
+	}
+	if (!data?.length) {
+		throw new Error('Unable to approve court: it was not found or you are not an admin.')
+	}
+}
+
+/** Reject a submitted court by deleting it. */
+export async function rejectCourt(courtId: string): Promise<void> {
+	const { data, error } = await getSupabaseClient()
+		.from('courts')
+		.delete()
+		.eq('id', courtId)
+		.eq('approved', false)
+		.select('id')
+
+	if (error) {
+		throw new Error(`Unable to reject court: ${error.message}`)
+	}
+	if (!data?.length) {
+		throw new Error('Unable to reject court: it was not found or you are not an admin.')
 	}
 }

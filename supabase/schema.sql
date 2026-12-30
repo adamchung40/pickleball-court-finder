@@ -43,3 +43,30 @@ create policy "read active check-ins" on check_ins
 
 create policy "users check themselves in" on check_ins
   for insert to authenticated with check (user_id = auth.uid());
+
+-- Phase 4: admins who can review submitted courts.
+-- Add yourself by hand: insert into admins (user_id) values ('<your auth.users id>');
+create table admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+
+alter table admins enable row level security;
+
+create policy "users can see if they are an admin" on admins
+  for select to authenticated using (user_id = auth.uid());
+
+-- security definer so policies can check admins without the caller needing to read the whole table.
+create function public.is_admin() returns boolean
+  language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+create policy "admins read all courts" on courts
+  for select to authenticated using (public.is_admin());
+
+create policy "admins approve courts" on courts
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins delete courts" on courts
+  for delete to authenticated using (public.is_admin());

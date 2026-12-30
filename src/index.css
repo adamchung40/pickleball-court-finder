@@ -193,3 +193,24 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
 .map.picking, .map.picking .leaflet-interactive { cursor: crosshair; }
+
+/* Admin review */
+.admin-header h1 { margin: 1.75rem 0 0.5rem; font-size: 1.8rem; }
+.pending-list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.pending-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.pending-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.pending-card h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.pending-card .tags { margin-top: 0; }
+.pending-notes { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+
+@media (max-width: 540px) {
+  .pending-card-top { flex-direction: column; gap: 0.25rem; }
+}

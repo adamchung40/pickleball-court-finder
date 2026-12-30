@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import type { CourtWithDistance, LatLng } from '../types'
 
 const ATLANTA: [number, number] = [33.7756, -84.3963]
@@ -9,6 +9,9 @@ type Props = {
   selectedId: string | null
   onSelect: (id: string) => void
   userLocation: LatLng | null
+  /** When set, clicking the map reports a location (used by the "Add a court" form). */
+  onPickLocation?: (location: LatLng) => void
+  pickedLocation?: LatLng | null
 }
 
 /** Pans the map when the selected court or user location changes. */
@@ -20,7 +23,20 @@ function FlyTo({ target }: { target: LatLng | null }) {
   return null
 }
 
-export function CourtMap({ courts, selectedId, onSelect, userLocation }: Props) {
+/** Reports map clicks and shows a crosshair cursor while picking. */
+function LocationPicker({ onPick }: { onPick: (location: LatLng) => void }) {
+  const map = useMapEvents({
+    click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }),
+  })
+  useEffect(() => {
+    const container = map.getContainer()
+    container.classList.add('picking')
+    return () => container.classList.remove('picking')
+  }, [map])
+  return null
+}
+
+export function CourtMap({ courts, selectedId, onSelect, userLocation, onPickLocation, pickedLocation }: Props) {
   const selected = courts.find((c) => c.id === selectedId) ?? null
 
   return (
@@ -62,6 +78,18 @@ export function CourtMap({ courts, selectedId, onSelect, userLocation }: Props) 
           <Popup>You are here</Popup>
         </CircleMarker>
       )}
+
+      {pickedLocation && (
+        <CircleMarker
+          center={[pickedLocation.lat, pickedLocation.lng]}
+          radius={10}
+          pathOptions={{ color: '#9a3412', fillColor: '#f97316', fillOpacity: 0.9, weight: 2 }}
+        >
+          <Popup>New court location</Popup>
+        </CircleMarker>
+      )}
+
+      {onPickLocation && <LocationPicker onPick={onPickLocation} />}
 
       <FlyTo target={selected ?? userLocation} />
     </MapContainer>

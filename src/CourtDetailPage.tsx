@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
+import { AuthControl } from './components/AuthControl'
 import { fetchCourts } from './lib/api'
 
 export default function CourtDetailPage() {
@@ -41,7 +42,10 @@ export default function CourtDetailPage() {
 
   return (
     <main className="detail-page">
-      <Link className="back-link" to="/">Back to courts</Link>
+      <div className="detail-topbar">
+        <Link className="back-link" to="/">Back to courts</Link>
+        <AuthControl />
+      </div>
       <header className="detail-header">
         <div>
           <p className="muted">Atlanta court details</p>
